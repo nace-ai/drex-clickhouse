@@ -181,8 +181,8 @@ function a block at a time, which decides what is sent:
 
 ## Configuration and behavior
 
-Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Every SQL argument is required:
-pass `''` for optional strings. Row-level failures return NULL (or a tuple whose answer field is NULL); invalid
+Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
+with `drex-max-v1.2`; name `drex-latest` for text. Every SQL argument is required: pass `''` for optional strings. Row-level failures return NULL (or a tuple whose answer field is NULL); invalid
 questions, authentication failures and unknown models fail the query. Requests get at most five attempts within
 a 120-second retry window. See [errors and configuration](docs/API.md#errors) for precise conditions and options.
 

@@ -26,7 +26,8 @@ as a JSON string).
 - **`labels`** (`drex_choice`) and **`levels`** (`drex_score`) are `Array(String)`: 2 to 255 unique, non-empty
   labels. Score levels are a scale in order; describe it in the instructions. For labels with descriptions, use
   `drex_decide`.
-- **`model`** is a model name `GET /v1/models` lists, or `''` (or `NULL`) for `drex-v2.0`.
+- **`model`** is a model name `GET /v1/models` lists, such as `drex-latest`, or `''` (or `NULL`) for `drex-v2.0`, a
+  retired id that Drex answers with `drex-max-v1.2`.
 
 Results come from Drex's answer, never invented:
 
