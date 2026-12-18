@@ -66,8 +66,9 @@ text; read it with `JSONExtract` or `::JSON`. A NULL `state` or `questions` retu
 
 `drex_decide` with images. **`images`** is an `Array(String)` of 1 to 8 PNG, JPEG or WebP images as bytes, for
 example from `file('photos/*.png', 'RawBLOB')` or an S3 table function. The function sends the bytes; Drex never
-fetches a URL. The model is `drex-max` by default, and must be one that reads images (`drex-max`, `drex-max-v1.1`).
-An empty array returns NULL without a request.
+fetches a URL. The model is `drex-max` by default, and must be one that reads images: name `drex-latest` (which
+points to `drex-max-v2`) or `drex-max-v2`. `drex-max-v1.2` also reads images. `drex-max` and `drex-max-v1.1` are
+retired ids that Drex answers with `drex-max-v1.2`. An empty array returns NULL without a request.
 
 The request body, images included and base64-encoded, must stay within Drex's 4 MiB, so images of up to about 3 MiB
 in total fit in one row.

@@ -57,15 +57,17 @@ from nace_sdk import (
     image_input,
 )
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 CLIENT_NAME = f"drex-clickhouse/{__version__}"
 
 DEFAULT_BASE_URL = "https://console.nace.ai"
 DEFAULT_MODEL = "drex-v2.0"
 DEFAULT_IMAGE_MODEL = "drex-max"
 #: The versions that read images. Drex's GET /v1/models has no image field; a listed model reads images when it is
-#: one of these or its `alias_for` names one. OpenRouter lists each model's input modalities instead
-IMAGE_MODELS = ("drex-max", "drex-max-v1.1")
+#: one of these or its `alias_for` names one. drex-max-v2 (which drex-latest points to) and drex-max-v1.2 (which
+#: answers the retired drex-max and drex-max-v1.1) are Drex's current versions; drex-max and drex-max-v1.1 stay for
+#: a server that still serves them itself. OpenRouter lists each model's input modalities instead
+IMAGE_MODELS = ("drex-max-v2", "drex-max-v1.2", "drex-max", "drex-max-v1.1")
 
 MAX_QUESTIONS = 512
 MIN_LABELS = 2

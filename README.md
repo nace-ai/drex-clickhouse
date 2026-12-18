@@ -158,7 +158,8 @@ FROM file('photos/*.png', 'RawBLOB', '_contents String');
 ```
 
 `drex_decide_image` sends 1 to 8 PNG, JPEG or WebP images per row, read as bytes by ClickHouse, to `drex-max` by
-default. Drex never fetches a URL. See the [API reference](docs/API.md) for every argument, result and error.
+default, a retired id that Drex answers with `drex-max-v1.2`. To use the newest image model, pass `'drex-latest'`
+(which points to `drex-max-v2`) or `'drex-max-v2'` as the last argument. Drex never fetches a URL. See the [API reference](docs/API.md) for every argument, result and error.
 
 ## Requests and cost
 
@@ -182,7 +183,7 @@ function a block at a time, which decides what is sent:
 ## Configuration and behavior
 
 Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
-with `drex-max-v1.2`; name `drex-latest` for text. Every SQL argument is required: pass `''` for optional strings. Row-level failures return NULL (or a tuple whose answer field is NULL); invalid
+with `drex-max-v1.2`; name `drex-latest` (which points to `drex-max-v2`, and reads images) for both. Every SQL argument is required: pass `''` for optional strings. Row-level failures return NULL (or a tuple whose answer field is NULL); invalid
 questions, authentication failures and unknown models fail the query. Requests get at most five attempts within
 a 120-second retry window. See [errors and configuration](docs/API.md#errors) for precise conditions and options.
 
@@ -247,7 +248,8 @@ every service it is attached to. Attaching the first UDF to a service restarts i
 ## Development
 
 `udf/drex_udf.py` is the whole integration, one script on [`nace-sdk`](https://pypi.org/project/nace-sdk/).
-`tests/mock/` is drex-duckdb's mock of Drex's API (`drex_mock.py`), copied unchanged.
+`tests/mock/` is drex-duckdb's mock of Drex's API (`drex_mock.py`), plus a `current-models` scenario that serves
+production's current model registry.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
