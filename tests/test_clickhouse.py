@@ -131,7 +131,7 @@ def test_noul_choice_and_score_on_each_model(model):
     }
     sent = decisions("ok")
     assert [record["served_model"] for record in sent] == [model] * 3
-    assert {record["x_nace_client"] for record in sent} == {"drex-clickhouse/0.1.2"}
+    assert {record["x_nace_client"] for record in sent} == {"drex-clickhouse/0.1.3"}
     assert json.loads(sent[1]["questions"]) == [
         {"id": "answer", "type": "choice", "instructions": "Which team?", "criteria": {"tech": None, "billing": None}}
     ]

@@ -182,6 +182,25 @@ class MockTest(unittest.TestCase):
         for model in payload["models"]:
             self.assertEqual(set(model), {"name", "description", "release_date", "alias_for"})
 
+    def test_current_models_lists_production_registry_and_serves_images_on_drex_max_v2(self):
+        status, _, payload = self.api("current-models", "/v1/models")
+        self.assertEqual(status, 200)
+        by_name = {m["name"]: m["alias_for"] for m in payload["models"]}
+        self.assertEqual(by_name["drex-max-v1.2"], None)
+        self.assertEqual(by_name["drex-max-v2"], None)
+        self.assertEqual(by_name["drex-latest"], "drex-max-v2")
+        for retired in ("drex-v1.0", "drex-v1.1", "drex-v1.5", "drex-v2.0", "drex-max", "drex-max-v1.1"):
+            self.assertEqual(by_name[retired], "drex-max-v1.2")
+        body = {
+            "state": "",
+            "images": [self.image("blue")],
+            "questions": {"c": {"type": "choice", "instructions": "Image 1?", "criteria": {"red": None, "blue": None}}},
+        }
+        for model, served in ((None, "drex-max-v2"), ("drex-latest", "drex-max-v2"), ("drex-max", "drex-max-v1.2")):
+            request = body if model is None else {**body, "model": model}
+            status, _, payload = self.api("current-models", "/v1/systemone", request)
+            self.assertEqual((status, payload["model"]), (200, served))
+
     def test_models_refuses_a_missing_or_malformed_key(self):
         for key in (None, "nace_sk_short"):
             status, _, payload = self.api("ok", "/v1/models", key=key)

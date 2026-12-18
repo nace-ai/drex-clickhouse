@@ -218,7 +218,24 @@ def test_cloud_reads_config_json_next_to_the_script(tmp_path, mock):
     assert result.returncode == 0, result.stderr
     reader = drex_udf.Reader(io.BytesIO(result.stdout))
     assert reader.nullable_string() == b"b"
-    assert [record["x_nace_client"] for record in requests(mock, "cloud")] == ["drex-clickhouse/0.1.2"] * 2
+    assert [record["x_nace_client"] for record in requests(mock, "cloud")] == ["drex-clickhouse/0.1.3"] * 2
+
+
+@pytest.mark.parametrize("model", [b"drex-latest", b"drex-max-v2", b"drex-max-v1.2", None])
+def test_images_are_accepted_with_production_s_current_models(mock, key_file, model):
+    """Drex's registry since 2026-12 lists drex-max-v1.2 and drex-max-v2, with drex-latest and every retired id
+    (the default drex-max included) as aliases of them."""
+    ns = f"current-{(model or b'default').decode()}"
+    criteria = {"red": None, "blue": None}
+    question = json.dumps({"c": {"type": "choice", "instructions": "Image 1?", "criteria": criteria}})
+    row = (nullable(b'""'), strings([pngs.fixture("blue")]), nullable(question.encode()), nullable(model))
+    result = run(args("decide_image", key_file, f"{mock}/ns/{ns}/current-models"), block([row]))
+    assert result.returncode == 0, result.stderr
+    [body] = nullable_strings(result.stdout)
+    assert json.loads(body)["answers"]["c"]["choice"] == "blue"
+    [sent] = [record for record in requests(mock, ns) if record["endpoint"] == "/v1/systemone"]
+    assert sent["model"] == (model or b"drex-max").decode()
+    assert sent["image_colours"] == ["blue"]
 
 
 @pytest.mark.parametrize(
